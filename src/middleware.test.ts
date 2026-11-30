@@ -18,7 +18,11 @@ const headersFor = async (method: string): Promise<Headers> => {
 
 describe("apiMiddleWare", () => {
   beforeEach(() => {
-    configureClient({ getAuthToken: () => undefined, getScope: () => undefined })
+    configureClient({
+      getAuthToken: () => undefined,
+      getScope: () => undefined,
+      getLocale: () => undefined,
+    })
   })
 
   it("sends no Authorization header when nobody is signed in", async () => {
@@ -37,6 +41,20 @@ describe("apiMiddleWare", () => {
   it("sends the scope header when one is configured", async () => {
     configureClient({ getScope: () => "admin" })
     expect((await headersFor("GET")).get("X-Scope")).toBe("admin")
+  })
+
+  it("omits Accept-Language when no locale is known", async () => {
+    expect((await headersFor("GET")).get("Accept-Language")).toBeNull()
+  })
+
+  it("follows a language change between two requests", async () => {
+    let locale: string | undefined = "fr"
+    configureClient({ getLocale: () => locale })
+    expect((await headersFor("GET")).get("Accept-Language")).toBe("fr")
+    locale = "en"
+    expect((await headersFor("GET")).get("Accept-Language")).toBe("en")
+    locale = undefined
+    expect((await headersFor("GET")).get("Accept-Language")).toBeNull()
   })
 
   it("uses the JSON-LD content type by default", async () => {

@@ -22,7 +22,8 @@ function notifyUnauthorized(response: Response): Promise<boolean> {
 
 /**
  * Attaches what a JSON-LD API expects to every request: the bearer token when
- * a session is open, the scope header when the application uses one, and the
+ * a session is open, the scope header when the application uses one, the language header when
+ * a locale is known, and the
  * content type matching the method — `merge-patch+json` for PATCH, which
  * API Platform requires.
  *
@@ -32,7 +33,7 @@ function notifyUnauthorized(response: Response): Promise<boolean> {
  */
 export const apiMiddleWare: Middleware = {
   async onRequest({ request }) {
-    const { getAuthToken, getScope } = getClientConfig()
+    const { getAuthToken, getScope, getLocale } = getClientConfig()
 
     const token = getAuthToken()
     if (token) {
@@ -50,6 +51,11 @@ export const apiMiddleWare: Middleware = {
     const scope = getScope()
     if (scope) {
       request.headers.set("X-Scope", scope)
+    }
+
+    const locale = getLocale()
+    if (locale) {
+      request.headers.set("Accept-Language", locale)
     }
 
     if (getClientConfig().onUnauthorized) {

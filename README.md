@@ -53,6 +53,9 @@ configureClient({
   // Value of the X-Scope header, when the API segments responses by scope.
   getScope: () => getCurrentScope(),
 
+  // Value of the Accept-Language header, read on every request.
+  getLocale: () => getCurrentLocale(),
+
   // Path of the Mercure hub, appended to baseUrl.
   mercurePath: "/.well-known/mercure",
 
@@ -82,6 +85,7 @@ session is stored.
 | ------------------------ | -------------------------------------------- |
 | A session is open        | `Authorization: Bearer …`                    |
 | A scope is configured    | `X-Scope: …`                                 |
+| A locale is configured   | `Accept-Language: …`                         |
 | Any method except DELETE | `Content-Type: application/ld+json`          |
 | PATCH                    | `Content-Type: application/merge-patch+json` |
 
