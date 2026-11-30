@@ -1,5 +1,6 @@
 import { Middleware } from "openapi-fetch"
 import { getClientConfig } from "@/config"
+import { store } from "@/iriCache"
 
 /** Copy of each outgoing request, kept so it can be replayed after a 401. */
 const replayable = new WeakMap<Request, Request>()
@@ -81,5 +82,44 @@ export const apiMiddleWare: Middleware = {
       retry.headers.set("Authorization", "Bearer " + token)
     }
     return options.fetch(retry)
+  },
+}
+
+/**
+ * Keeps the `httpApiStore` cache in step with the writes made through the
+ * client, so a document updated or deleted here is not shown stale afterwards.
+ *
+ * After a successful PUT or PATCH, the cached document of the IRI is replaced
+ * by the body the API returns; when that body is not a JSON document, the
+ * entry is dropped instead. After a successful DELETE, the entry is dropped.
+ * Error responses leave the cache alone, and so do IRIs that are not cached,
+ * as with the Mercure messages. Set `mutationsUpdateStore` to `false` to turn
+ * this off.
+ */
+export const httpApiStoreMiddleware: Middleware = {
+  async onResponse({ request, response, options }) {
+    if (!getClientConfig().mutationsUpdateStore || !response.ok) return
+
+    const { method, url } = request
+    if (!["PUT", "PATCH", "DELETE"].includes(method)) return
+    if (!url.startsWith(options.baseUrl)) return
+
+    const iri = url.slice(options.baseUrl.length)
+    if (!Object.hasOwn(store, iri)) return
+
+    if (method === "DELETE") {
+      delete store[iri]
+      return
+    }
+
+    const document = await response
+      .clone()
+      .json()
+      .catch(() => undefined)
+    if (typeof document === "object" && document !== null) {
+      store[iri] = document
+    } else {
+      delete store[iri]
+    }
   },
 }

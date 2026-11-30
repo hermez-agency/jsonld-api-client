@@ -2,8 +2,8 @@ import { BaseJsonLdItemInterface } from "jsonld-item"
 import genericClient from "@/client"
 import { ApiError } from "@/ApiError"
 import { ApiJsonLdError } from "@/apiPlatform"
+import { store } from "@/iriCache"
 
-const store = {} as Record<string, BaseJsonLdItemInterface>
 const queue = {} as Record<string, Promise<BaseJsonLdItemInterface>>
 
 export async function fetchDataFromApiPlatform(
