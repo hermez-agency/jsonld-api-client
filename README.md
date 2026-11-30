@@ -120,6 +120,29 @@ or PATCH, the cached document is replaced by the one the API returns; after a
 successful DELETE, it is dropped. A failed request leaves the cache untouched.
 Collections that contain the resource are not updated.
 
+## Walking a collection
+
+`iterateCollection` reads every member of a Hydra collection, page after page,
+following `view.next` until the last one. Pages are fetched only when the loop
+reaches them, so leaving it early stops the requests.
+
+```ts
+import { iterateCollection } from "jsonld-api-client"
+
+const controller = new AbortController()
+
+for await (const article of iterateCollection<Article>("/api/articles", {
+  query: { itemsPerPage: 100, author: "/api/users/7" }, // first page only
+  signal: controller.signal, // controller.abort() stops the loop
+})) {
+  console.log(article.title)
+}
+```
+
+The `query` applies to the first page; the following ones come with theirs in
+`view.next`. An error response throws an `ApiError`, an aborted signal throws
+its reason (an `AbortError`).
+
 ## Live updates
 
 `useMercure` subscribes to a topic and re-renders on each message pushed by the
