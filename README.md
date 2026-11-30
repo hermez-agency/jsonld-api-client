@@ -60,6 +60,13 @@ configureClient({
   // Mercure messages update the httpApiStore cache (replace, or remove on a
   // message holding only an @id). Set to false to leave the cache alone.
   mercureUpdatesStore: true,
+
+  // Called when the API answers 401: sign the user out or refresh the token.
+  // Simultaneous 401s trigger a single call. Resolve to true once the token is
+  // refreshed and the request is replayed once; otherwise the 401 is returned.
+  onUnauthorized: async (response) => {
+    return await refreshToken() // true => replay
+  },
 })
 ```
 

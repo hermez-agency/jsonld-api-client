@@ -49,6 +49,14 @@ export interface ClientConfigInterface {
    * the cache alone.
    */
   mercureUpdatesStore: boolean
+
+  /**
+   * Called when the API answers 401, the single entry point to sign the user
+   * out or refresh the token. Simultaneous 401s trigger one call. Resolve to
+   * `true` once the token is refreshed and the request is replayed (once, with
+   * the new `getAuthToken()`); any other value returns the 401 as is.
+   */
+  onUnauthorized?: (response: Response) => Promise<boolean | void>
 }
 
 export type MercureProtocol = "0.x" | "1.0"
