@@ -29,6 +29,14 @@ export interface ClientConfigInterface {
    */
   getScope: () => string | undefined
 
+  /**
+   * Value of the `Accept-Language` header, so API Platform translates its
+   * resources and validation messages. Read on every request, it follows the
+   * language the user picks without reloading the client. Returning
+   * `undefined` leaves the header out.
+   */
+  getLocale: () => string | undefined
+
   /** Path of the Mercure hub, appended to `baseUrl`. */
   mercurePath: string
 
@@ -65,6 +73,7 @@ let config: ClientConfigInterface = {
   baseUrl: isBrowser() ? window.origin : "http://localhost",
   getAuthToken: () => undefined,
   getScope: () => undefined,
+  getLocale: () => undefined,
   mercurePath: "/.well-known/mercure",
   mercureProtocol: "1.0",
   mercureUpdatesStore: true,
@@ -82,6 +91,7 @@ export function getClientConfig(): ClientConfigInterface {
  *   baseUrl: "https://api.example.com",
  *   getAuthToken: () => (isLogged() ? getUserToken() : undefined),
  *   getScope: () => getCurrentScope(),
+ *   getLocale: () => getCurrentLocale(),
  * })
  */
 export function configureClient(newConfig: Partial<ClientConfigInterface>): void {
