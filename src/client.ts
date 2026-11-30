@@ -5,8 +5,10 @@ import { getClientConfig } from "@/config"
 let genericClient = createClient<Record<string, any>>({
   baseUrl: getClientConfig().baseUrl,
 })
-genericClient.use(apiMiddleWare)
+// Response middlewares run in reverse order: the store one is registered first
+// so it runs after `apiMiddleWare`, and sees the replayed response after a 401.
 genericClient.use(httpApiStoreMiddleware)
+genericClient.use(apiMiddleWare)
 
 /**
  * Builds the typed client for your OpenAPI schema and installs the middleware.
@@ -25,8 +27,8 @@ export function createGenericClient<Paths extends object>(
   genericClient = createClient<Paths>(
     clientOptions ?? { baseUrl: getClientConfig().baseUrl }
   )
-  genericClient.use(apiMiddleWare)
   genericClient.use(httpApiStoreMiddleware)
+  genericClient.use(apiMiddleWare)
 
   return genericClient as Client<Paths>
 }

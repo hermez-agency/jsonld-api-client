@@ -205,7 +205,23 @@ describe("httpApiStoreMiddleware", () => {
 
   beforeEach(() => {
     delete store[IRI]
-    configureClient({ mutationsUpdateStore: true })
+    configureClient({ mutationsUpdateStore: true, onUnauthorized: undefined })
+  })
+
+  it("replaces the cached document with the body of a PUT replayed after a 401", async () => {
+    store[IRI] = { ...cached }
+    configureClient({ onUnauthorized: vi.fn(async () => true) })
+    const updated = { "@id": IRI, "@type": "Book", title: "replayed" }
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 401 }))
+      .mockResolvedValueOnce(json(updated))
+    const client = createClient<any>({ baseUrl: "https://api.example.com", fetch })
+    client.use(httpApiStoreMiddleware)
+    client.use(apiMiddleWare)
+    await client.PUT(IRI, { body: updated })
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(store[IRI]).toEqual(updated)
   })
 
   it("replaces the cached document with the body of a successful PUT", async () => {
