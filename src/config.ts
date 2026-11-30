@@ -65,6 +65,14 @@ export interface ClientConfigInterface {
    * the new `getAuthToken()`); any other value returns the 401 as is.
    */
   onUnauthorized?: (response: Response) => Promise<boolean | void>
+
+  /**
+   * Keeps the IRI cache of `httpApiStore` in step with the client's own
+   * writes: after a successful PUT or PATCH, the cached document is replaced by
+   * the response body; after a successful DELETE, it is dropped. Set it to
+   * `false` to leave the cache alone.
+   */
+  mutationsUpdateStore: boolean
 }
 
 export type MercureProtocol = "0.x" | "1.0"
@@ -77,6 +85,7 @@ let config: ClientConfigInterface = {
   mercurePath: "/.well-known/mercure",
   mercureProtocol: "1.0",
   mercureUpdatesStore: true,
+  mutationsUpdateStore: true,
 }
 
 export function getClientConfig(): ClientConfigInterface {

@@ -1,11 +1,12 @@
 import createClient, { Client, ClientOptions } from "openapi-fetch"
-import { apiMiddleWare } from "@/middleware"
+import { apiMiddleWare, httpApiStoreMiddleware } from "@/middleware"
 import { getClientConfig } from "@/config"
 
 let genericClient = createClient<Record<string, any>>({
   baseUrl: getClientConfig().baseUrl,
 })
 genericClient.use(apiMiddleWare)
+genericClient.use(httpApiStoreMiddleware)
 
 /**
  * Builds the typed client for your OpenAPI schema and installs the middleware.
@@ -25,6 +26,7 @@ export function createGenericClient<Paths extends object>(
     clientOptions ?? { baseUrl: getClientConfig().baseUrl }
   )
   genericClient.use(apiMiddleWare)
+  genericClient.use(httpApiStoreMiddleware)
 
   return genericClient as Client<Paths>
 }

@@ -72,6 +72,11 @@ configureClient({
   onUnauthorized: async (response) => {
     return await refreshToken() // true => replay
   },
+
+  // Writes made through the client update the httpApiStore cache: a successful
+  // PUT or PATCH replaces the cached document, a successful DELETE drops it.
+  // Set to false to leave the cache alone.
+  mutationsUpdateStore: true,
 })
 ```
 
@@ -107,8 +112,13 @@ import {
 
 const author = await fetchDataFromApiPlatform("/api/users/7")
 getDataFromApiPlatform("/api/users/7") // cached, no request
-removeDataFromApiPlatform("/api/users/7") // drop it, e.g. after an update
+removeDataFromApiPlatform("/api/users/7") // drop it by hand, if needed
 ```
+
+The cache follows the writes made through the client: after a successful PUT
+or PATCH, the cached document is replaced by the one the API returns; after a
+successful DELETE, it is dropped. A failed request leaves the cache untouched.
+Collections that contain the resource are not updated.
 
 ## Live updates
 
