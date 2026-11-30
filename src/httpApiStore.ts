@@ -49,3 +49,27 @@ export function getDataFromApiPlatform(
 export function removeDataFromApiPlatform(iri: string): void {
   delete store[iri]
 }
+
+/**
+ * Applies a document pushed by Mercure to the IRI cache.
+ *
+ * - a document carrying only its `@id` means the resource was deleted: the
+ *   entry is removed;
+ * - a full document replaces the entry, but only when the IRI is already
+ *   cached, so the cache never fills with resources nobody asked for.
+ *
+ * Collections are left untouched. Returns `true` when the cache changed.
+ */
+export function updateDataFromMercure(message: unknown): boolean {
+  if (typeof message !== "object" || message === null) return false
+  const document = message as BaseJsonLdItemInterface
+  const iri = document["@id"]
+  if (typeof iri !== "string" || !Object.hasOwn(store, iri)) return false
+
+  if (Object.keys(document).length === 1) {
+    delete store[iri]
+  } else {
+    store[iri] = document
+  }
+  return true
+}

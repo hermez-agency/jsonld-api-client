@@ -2,6 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, renderHook } from "@testing-library/react"
 import { useMercure } from "@/useClientMercure"
 import { configureClient } from "@/config"
+import genericClient from "@/client"
+import {
+  fetchDataFromApiPlatform,
+  getDataFromApiPlatform,
+  removeDataFromApiPlatform,
+} from "@/httpApiStore"
+
+vi.mock("@/client", () => ({ default: { GET: vi.fn() } }))
 
 class FakeEventSource {
   static instances: FakeEventSource[] = []
@@ -52,5 +60,66 @@ describe("useMercure", () => {
   it("opens nothing without a topic", () => {
     renderHook(() => useMercure(undefined))
     expect(FakeEventSource.instances).toHaveLength(0)
+  })
+})
+
+describe("useMercure and the httpApiStore cache", () => {
+  beforeEach(() => {
+    FakeEventSource.instances = []
+    vi.stubGlobal("EventSource", FakeEventSource)
+    configureClient({
+      baseUrl: "https://api.example.com",
+      mercureUpdatesStore: true,
+    })
+    removeDataFromApiPlatform("/api/books/1")
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    configureClient({ mercureUpdatesStore: true })
+  })
+
+  async function cacheBook() {
+    vi.mocked(genericClient.GET).mockResolvedValueOnce({
+      data: { "@id": "/api/books/1", title: "old" },
+      error: undefined,
+      response: new Response(),
+    } as any)
+    await fetchDataFromApiPlatform("/api/books/1")
+  }
+
+  function push(data: object) {
+    const { unmount } = renderHook(() => useMercure("/api/books/{id}"))
+    act(() => {
+      FakeEventSource.instances[0].onmessage!(
+        new MessageEvent("message", { data: JSON.stringify(data) })
+      )
+    })
+    unmount()
+  }
+
+  it("replaces the cached document", async () => {
+    await cacheBook()
+    push({ "@id": "/api/books/1", title: "new" })
+    expect(getDataFromApiPlatform("/api/books/1")).toEqual({
+      "@id": "/api/books/1",
+      title: "new",
+    })
+  })
+
+  it("removes the cached document on a deletion message", async () => {
+    await cacheBook()
+    push({ "@id": "/api/books/1" })
+    expect(getDataFromApiPlatform("/api/books/1")).toBeUndefined()
+  })
+
+  it("leaves the cache alone when mercureUpdatesStore is false", async () => {
+    await cacheBook()
+    configureClient({ mercureUpdatesStore: false })
+    push({ "@id": "/api/books/1" })
+    expect(getDataFromApiPlatform("/api/books/1")).toEqual({
+      "@id": "/api/books/1",
+      title: "old",
+    })
   })
 })

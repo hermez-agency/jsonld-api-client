@@ -4,6 +4,7 @@ import {
   fetchDataFromApiPlatform,
   getDataFromApiPlatform,
   removeDataFromApiPlatform,
+  updateDataFromMercure,
 } from "./httpApiStore"
 
 vi.mock("@/client", () => ({
@@ -108,6 +109,37 @@ describe("apiPlatFormStore", () => {
       expect(genericClient.GET).toHaveBeenCalledTimes(1)
       expect(result1).toEqual(mockData)
       expect(result2).toEqual(mockData)
+    })
+  })
+
+  describe("updateDataFromMercure", () => {
+    async function cache(iri: string, data: object) {
+      vi.mocked(genericClient.GET).mockResolvedValueOnce({
+        data,
+        error: undefined,
+        response: new Response(),
+      } as any)
+      await fetchDataFromApiPlatform(iri)
+    }
+
+    it("replaces a cached entry", async () => {
+      await cache("/api/test/1", { "@id": "/api/test/1", title: "old" })
+      const next = { "@id": "/api/test/1", title: "new" }
+      expect(updateDataFromMercure(next)).toBe(true)
+      expect(getDataFromApiPlatform("/api/test/1")).toEqual(next)
+    })
+
+    it("removes the entry when the message holds only an @id", async () => {
+      await cache("/api/test/1", { "@id": "/api/test/1", title: "old" })
+      expect(updateDataFromMercure({ "@id": "/api/test/1" })).toBe(true)
+      expect(getDataFromApiPlatform("/api/test/1")).toBeUndefined()
+    })
+
+    it("ignores IRIs that are not cached and invalid messages", () => {
+      expect(updateDataFromMercure({ "@id": "/api/test/2", title: "x" })).toBe(false)
+      expect(getDataFromApiPlatform("/api/test/2")).toBeUndefined()
+      expect(updateDataFromMercure("raw text")).toBe(false)
+      expect(updateDataFromMercure(null)).toBe(false)
     })
   })
 })

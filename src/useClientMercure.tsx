@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { clientMercure } from "@/mercure"
+import { getClientConfig } from "@/config"
+import { updateDataFromMercure } from "@/httpApiStore"
 
 type MercureEvent = MessageEvent<string>
 
@@ -15,6 +17,10 @@ interface UseMercureReturn<T = any> {
  *
  * `data` holds the last message, parsed as JSON when possible. Pass a handler
  * to `onChange` to react to each event without waiting for a render.
+ *
+ * Each message also updates the `httpApiStore` cache (replacement, or removal
+ * for a message holding only an `@id`), unless `mercureUpdatesStore` is `false`
+ * in {@link configureClient}.
  *
  * @param topic The Mercure topic to subscribe to. Nothing happens while it is `undefined`.
  * @param disabled Despite its name, it enables the subscription: the hook
@@ -51,6 +57,7 @@ export function useMercure<T = any>(
       try {
         parsed = JSON.parse(event.data) as T
         setData(parsed)
+        if (getClientConfig().mercureUpdatesStore) updateDataFromMercure(parsed)
       } catch {
         setData(event.data as unknown as T)
       }
