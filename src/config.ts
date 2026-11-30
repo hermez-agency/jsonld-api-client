@@ -41,6 +41,14 @@ export interface ClientConfigInterface {
    * - `"0.x"`: subscribes with `topic=` and URI Templates, as before.
    */
   mercureProtocol: MercureProtocol
+
+  /**
+   * Keeps the IRI cache of `httpApiStore` in step with Mercure: `useMercure`
+   * replaces the cached document with the one it receives, or drops it when
+   * the message holds only an `@id` (deletion). Set it to `false` to leave
+   * the cache alone.
+   */
+  mercureUpdatesStore: boolean
 }
 
 export type MercureProtocol = "0.x" | "1.0"
@@ -51,6 +59,7 @@ let config: ClientConfigInterface = {
   getScope: () => undefined,
   mercurePath: "/.well-known/mercure",
   mercureProtocol: "1.0",
+  mercureUpdatesStore: true,
 }
 
 export function getClientConfig(): ClientConfigInterface {

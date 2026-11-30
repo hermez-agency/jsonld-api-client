@@ -56,6 +56,10 @@ configureClient({
 
   // Version of the Mercure protocol spoken by the hub: "1.0" (default) or "0.x".
   mercureProtocol: "1.0",
+
+  // Mercure messages update the httpApiStore cache (replace, or remove on a
+  // message holding only an @id). Set to false to leave the cache alone.
+  mercureUpdatesStore: true,
 })
 ```
 
