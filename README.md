@@ -1,5 +1,7 @@
 # jsonld-api-client
 
+[![CI](https://github.com/hermez-agency/jsonld-api-client/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hermez-agency/jsonld-api-client/actions/workflows/ci.yml)
+
 A typed client for JSON-LD / Hydra APIs, as served by
 [API Platform](https://api-platform.com).
 
