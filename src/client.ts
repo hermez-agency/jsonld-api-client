@@ -1,9 +1,11 @@
 import createClient, { Client, ClientOptions } from "openapi-fetch"
 import { apiMiddleWare, httpApiStoreMiddleware } from "@/middleware"
 import { getClientConfig } from "@/config"
+import { apiPlatformQuerySerializer } from "@/querySerializer"
 
 let genericClient = createClient<Record<string, any>>({
   baseUrl: getClientConfig().baseUrl,
+  querySerializer: apiPlatformQuerySerializer,
 })
 // Response middlewares run in reverse order: the store one is registered first
 // so it runs after `apiMiddleWare`, and sees the replayed response after a 401.
@@ -24,9 +26,11 @@ genericClient.use(apiMiddleWare)
 export function createGenericClient<Paths extends object>(
   clientOptions?: ClientOptions
 ): Client<Paths> {
-  genericClient = createClient<Paths>(
-    clientOptions ?? { baseUrl: getClientConfig().baseUrl }
-  )
+  genericClient = createClient<Paths>({
+    baseUrl: getClientConfig().baseUrl,
+    querySerializer: apiPlatformQuerySerializer,
+    ...clientOptions,
+  })
   genericClient.use(httpApiStoreMiddleware)
   genericClient.use(apiMiddleWare)
 
